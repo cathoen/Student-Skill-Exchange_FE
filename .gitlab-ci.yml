@@ -1,0 +1,47 @@
+stages:
+  - build
+  - test
+  - sonarqube
+  - deploy
+
+image: node:22
+
+cache:
+  key: default-non_protected
+  paths:
+    - node_modules/
+
+build:
+  stage: build
+  script:
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+
+test:
+  stage: test
+  script:
+    - npm ci
+    - npm run test
+  needs:
+    - build
+
+sonarqube:
+  stage: sonarqube
+  script:
+    - "C:\\sonar-scanner\\sonar-scanner-5.0.1.3006-linux\\bin\\sonar-scanner"
+  tags:
+    - local
+  needs:
+    - test
+
+deploy:
+  stage: deploy
+  script:
+    - echo "Deploy frontend here"
+  only:
+    - main
+  needs:
+    - build
